@@ -7,6 +7,7 @@
   what it would cause is removed too: the evil ending timer, the undead deer, the toilet duende,
   the creepy Kerfur and the blood decal.
 - README: each blocked signal now says what it would have triggered.
+- Unblocked angry Ariral, coffin, corpse and flesh: they only have creepy pictures and trigger nothing.
 
 ## 1.0.2
 - Forbiddens audit: now also removes the Corpsewalker, the Exit Door (12 h of play), the Mountain People

@@ -109,7 +109,7 @@ loading a save). It is possible that you might catch a glimpse or a sound of one
 - The short Ariral teleport: an Ariral teleport chamber appears in the base
 - virus: downloading it fills the base computers with virus pop-ups
 - trifo: downloading it brings a UFO
-- Angry Ariral, coffin, corpse, flesh, planet eater: no event, just creepy pictures or sky objects
+- planet eater: an animated creature eating a planet in the sky
 
 **Objects and landmarks**
 - The bone figure (boneman), the wandering siren pole, the black void shape at the edge of vision,
@@ -152,6 +152,8 @@ loading a save). It is possible that you might catch a glimpse or a sound of one
 - The fridge at the map edge stays in the world but is switched off (see Known limits),
   and the invisible map borders stay.
 - Bird and insect ambience, the stepper puzzle
+- Signals that only have creepy text, audio or pictures and trigger nothing (for example angry Ariral,
+  coffin, corpse, flesh, monty, tamalan, ironlung). You only notice them if you analyse them.
 
 ## Settings
 

@@ -367,11 +367,12 @@ local CONFIG = {
     --   process      download    -> bloody skeleton (bones + blood) appears
     --   ker          download    -> your Kerfur Omega turns spooky (ticker_kerf)
     --   looker_*     in the sky  -> live camera view of a spot a looker watches
-    --   coffin, corpse2, arirAngry, flesh, planeteater: no event, creepy
-    --   sky object / images only
+    --   planeteater  in the sky  -> animated creature eating a planet in the sky
+    -- Not blocked (1.0.3): coffin, corpse2, arirAngry, flesh and other signals
+    -- that only have creepy text, audio or pictures and trigger nothing; you
+    -- only see them if you analyse them. Add a name here to block one.
     SIGNAL_BLOCK = {
-        "shitDuende", "shortArirTp", "evil", "coffin", "corpse2", "arirAngry", "virus",
-        "trifo", "flesh", "planeteater",
+        "shitDuende", "shortArirTp", "evil", "virus", "trifo", "planeteater",
         "deer", "process", "ker",   -- 1.0.3
         "looker_bathroom", "looker_basement", "looker_gener", "looker_forest",
         "looker_stone", "looker_entrance",
