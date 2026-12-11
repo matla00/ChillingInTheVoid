@@ -11,9 +11,9 @@ loading a save). It is possible that you might catch a glimpse or a sound of one
 
 | Mode | What the mod does |
 |---|---|
-| Infinite | Active |
+| Infinite | Active (Recomended) |
 | Custom | Active |
-| Ambient | Active (Ambient already removes some events; the mod removes the rest) |
+| Ambient | Active (Ambient already removes some events; the mod removes the rest; Servers and transformers will degrade slower and the day length is longer) |
 | Story | **Not supported.** The mod does nothing there, because the story is built around its spooks. |
 | Sandbox | Off by default (the game uses a different mode value for it). You can switch it on in the settings (`ACTIVE_GAMEMODES`, remove the `--` in front of `[4] = true`). It isn't tested there. |
 | Tutorial, Halloween, Solar | Off |
@@ -26,11 +26,10 @@ loading a save). It is possible that you might catch a glimpse or a sound of one
    (unreal_shimloader, which includes UE4SS).
    If you imported the zip by hand ("Import local mod"), the loader isn't installed for you:
    also install **unreal_shimloader** from the Online tab, or the mod won't run.
-3. Start the game with **Start modded** in the mod manager.
 
 > **Important: update UE4SS, or the game will run at a low FPS.**
-> The UE4SS version that comes with unreal_shimloader is old and slow for this mod: with it the game
-> drops to low fps. The mod was made and tested with **UE4SS 4.0 (experimental)**, and
+> The UE4SS version that comes with unreal_shimloader has slow searches through the game's objects
+> for this mod: with it the game drops to low fps. The mod was made and tested with **UE4SS 4.0 (experimental)**, and
 > swapping in its `UE4SS.dll` fixes it:
 >
 > 1. Close the game.
@@ -45,6 +44,8 @@ loading a save). It is possible that you might catch a glimpse or a sound of one
 > To undo it, delete the new `ue4ss.dll` and rename `ue4ss.dll.old` back. Updating or reinstalling
 > unreal_shimloader puts the old file back, so do this again after a shimloader update. Other mods
 > that only work with the old UE4SS may not like the newer one.
+
+3. Start the game with **Start modded** in the mod manager.
 
 **Manual install**
 1. Install UE4SS 4.0 (experimental, RE-UE4SS) for Voices of the Void yourself. Older UE4SS versions
@@ -135,13 +136,15 @@ loading a save). It is possible that you might catch a glimpse or a sound of one
 - Some server noises can be a bit unsettling.
 - When you're low on hunger, hamburgers start appearing around you. It's harmless.
 - Doors that close on you ragdoll you and make a loud sound.
-- Transformer maintenance stays, so if transformers degrade, the power can go out until you repair them.
+- Transformer maintenance stays, so if transformers degrades, the power can go out until you repair them.
+  (Can be prevented by maintaining transformers before they break)
 - The other maintenance stays too: servers breaking, dish drift and calibration, radio tower and radar.
-- The antibreather "friend" crystal (it talks and spins), the teleporting phone booth
+- The antibreather "friend" crystal (it talks and spins, according to the wiki the crystal is unobtainable
+  in the current version), the teleporting phone booth
 - Sky UFOs and the floating geometry in the sky, satellites, the sky system and the weather
 - The shrimp eater (shrimp you leave out vanish), "Argy" (a puzzle item that teleports and leaves shrimp)
 - The skull portal secret, the Easter bunny at the well (only at Easter), the wendigo skull
-  (only if you microwave it)
+  (you have to go out of your way to trigger these, collecting and microwaving skulls, etc...)
 - Hexahives, surveillance cameras and TVs, roaches (from leftover food), the pink wisp
 - Normal plushes, including the Erie plush. The stolas herb can still be picked.
 - The fridge at the map edge stays in the world but is switched off (see Known limits),
@@ -197,8 +200,7 @@ Bugs and crashes go there too.
 
 ## FAQ
 
-**Is this AI slop?**
-Yes
+**Is this AI slop?** Yes
 
 **Isn't the game boring now?**
 This mod turns the game from a horror game into a simple job simulator. If you enjoy the base game with
