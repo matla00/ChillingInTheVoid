@@ -70,8 +70,10 @@ loading a save). It is possible that you might catch a glimpse or a sound of one
 - The murder kerfur, the kerfur possessor and the fire tank (with its UFO drop)
 - Killer (yellow) wisps, the wisp swarm and the other coloured wild wisps (the pink wisp stays)
 - The flesh monster from the cremator and the creature from the toilet at 3:33
-- Vent crawler, the paper alien jumpscare, footsteps that follow you, the black orb, the walking pyramid
+- Vent crawler, the paper alien jumpscare, footsteps that follow you, the black orb (Black Sphere), the walking pyramid
 - The antibreather nest and its creatures, the lake entity that pulls you under
+- The Corpsewalker (a void figure that teleports around), the Cognition (a rare insomniac variant),
+  the Walker, the Red Skeleton, the Mountain People (giant figures on a far mountain)
 
 **Events**
 - Falling body, gore/bones apparition, a dark figure that appears when you stand still,
@@ -83,9 +85,11 @@ loading a save). It is possible that you might catch a glimpse or a sound of one
 - Fake "major error" crashes and other objects that really quit the game
 - The "have you seen it?" dialogue after six hours of play
 - The bed that drops you into an endless maze, the blood splatters and bloody skeleton stain
+- The Exit Door that appears after 12 hours of play, the teleporting shadows on June 28,
+  a dark figure that appears behind you with a sound
 
 **3 AM scares** (the hour itself plays normally)
-- The wandering door, the altar portal, the hole to the furfur altar, the sobbing,
+- The wandering door (the White Door), the altar portal, the hole to the furfur altar, the sobbing,
   the blinking lamps, the thing on the dish
 - The cursed camera, the bio-toilet secret, the endless hallway door and endless stairs at 3:33,
   the glowing freezer door, the "death" variant of the server repair minigame
@@ -101,7 +105,7 @@ loading a save). It is possible that you might catch a glimpse or a sound of one
 
 **Objects and landmarks**
 - The bone figure (boneman), the wandering siren pole, the black void shape at the edge of vision,
-  the vanishing log, the rain apparition with bells
+  the vanishing log, the rain apparition with bells (Chime Guy)
 - The candle ghost, footprints that appear when you look away, the cursed church, moving graffiti,
   the turning dark rock, the watching goat statue, the pentagram, the paranormal wanderer
 - The bone ritual box, the "do not look into the locker" locker, the flesh cave
@@ -114,16 +118,6 @@ loading a save). It is possible that you might catch a glimpse or a sound of one
 - Christmas: the gift box that appears in front of the main door, the Christmas tree it turns into,
   the tomte gnomes and Krampus. Christmas lights and the gifts from the tomte stay.
 - Halloween: the zombies. Decorations stay, and so do Easter and April Fools decorations.
-
-**Forbiddens** (the hidden entities on the wiki's Forbiddens page)
-- Removed: the Looker, the Corpsewalker, the Chime Guy, the Black Sphere, the White Door,
-  the Cognition, the Red Skeleton, the Walker, the Exit Door, the Mountain People,
-  the Siren Pole, the Bone Man, the Poolwalker and the Teleporting Shadows (in game)
-- The Fridge stays in the world but is switched off, so it can't chase you or crash the game.
-- Not touched: the Teleporting Shadows on the title screen (the mod does nothing on the menu)
-  and the Shadow Spider in the tutorial.
-- Friends from the Past, the Window Bat, the Censor Guy and gm_construct (with its Head,
-  False Kel and figures) aren't in game version 0.9.0, so there was nothing to remove.
 
 **Meta paranoia**
 - The meta paranoia log, its audio, the threat ambience and threat music are switched off.
@@ -242,6 +236,10 @@ Please report them (see above).
 - The fridge at the map edge is switched off, not removed: removing it would close the game.
   The invisible border walls still keep you in. If you get past them anyway, nothing happens.
 - Story mode isn't supported.
+- The June 28 teleporting shadows still show on the title screen (the mod does nothing on the menu),
+  and the tutorial's Shadow Spider isn't touched.
+- Forbiddens from the wiki that aren't in game version 0.9.0 (Friends from the Past, the Window Bat,
+  the Censor Guy, gm_construct) aren't covered.
 - Some spooks can show for up to about a second before it is removed (about 10 seconds right after loading).
 - Tested with game version 0.9.0 and UE4SS 4.0.0 (experimental). Older UE4SS versions, like the one
   bundled with unreal_shimloader, make the game run at low FPS (see Install).
