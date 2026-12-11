@@ -99,9 +99,17 @@ loading a save). It is possible that you might catch a glimpse or a sound of one
 - No dreams or nightmares at all. Sleeping just passes the time and recovers stamina.
 
 **Scary signals** (they never show up in the signal pool)
-- The six "looker" signals (bathroom, basement, generator, forest, stone, entrance)
-- shitDuende, the short Ariral teleport, angry Ariral, coffin, corpse, evil, virus, trifo,
-  flesh, planet eater
+- The six "looker" signals (bathroom, basement, generator, forest, stone, entrance): a live camera
+  view of a spot something is watching
+- evil: processing it fully starts a timer that ends the game (the "evil" ending)
+- deer: processing it fully drops a dead deer that raises an undead deer at night, which attacks you
+- ker: downloading it makes your Kerfur Omega creepy (it walks up to you in your sleep and hits you)
+- process: downloading it leaves a bloody skeleton in the world
+- shitDuende: downloading it puts a creature in the base toilet
+- The short Ariral teleport: an Ariral teleport chamber appears in the base
+- virus: downloading it fills the base computers with virus pop-ups
+- trifo: downloading it brings a UFO
+- Angry Ariral, coffin, corpse, flesh, planet eater: no event, just creepy pictures or sky objects
 
 **Objects and landmarks**
 - The bone figure (boneman), the wandering siren pole, the black void shape at the edge of vision,

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.3
+- Signals check against the wiki: three more scary signals never show up now: deer (undead deer
+  at night), process (bloody skeleton) and ker (creepy Kerfur Omega that hits you in your sleep).
+- If a blocked signal still arrives another way (for example already on a drive in an old save),
+  what it would cause is removed too: the evil ending timer, the undead deer, the toilet duende,
+  the creepy Kerfur and the blood decal.
+- README: each blocked signal now says what it would have triggered.
+
 ## 1.0.2
 - Forbiddens audit: now also removes the Corpsewalker, the Exit Door (12 h of play), the Mountain People
   and a dark figure that appears behind you in a trigger box. See the README for the full Forbiddens list.

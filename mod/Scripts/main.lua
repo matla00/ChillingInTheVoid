@@ -1,5 +1,5 @@
 --[[
-  Chilling in the Void (no spooks) 1.0.2  -  UE4SS Lua mod for Voices of the Void
+  Chilling in the Void (no spooks) 1.0.3  -  UE4SS Lua mod for Voices of the Void
   (internal name: ChillSandbox; MIT licence)
   Removes spooks / scary events in Infinite (and Ambient / Custom) mode,
   keeps maintenance (server breaking, dish drift, dish uncalibration),
@@ -87,13 +87,16 @@ local CONFIG = {
         "ticker_treeSpawner",         -- only spawns walking pines (no tree regrowth)
         "ticker_bp7Spawner",          -- only spawns NewBlueprint7 (hidden skerfuro watcher)
         "ticker_tick",                -- only spawns NewBlueprint17 (fake crash, quits the game)
+        "ticker_kerf",                -- (1.0.3) spawned only by downloading the "ker" signal: while it
+                                      -- exists your Kerfur Omega turns "spooky" (creepy face, walks to
+                                      -- you while you sleep, wakes you up and punches you)
     },
     -- Kept on purpose (documentation only, not used by the code):
     -- serverBreaker, disher, dishUncalib (maintenance), foodHall, foodSleeper,
     -- foodTolerance (food), bushSpawning, deerSpawner,
     -- fireflySpawner, beehiveSpawner, paused, widgetRender,
     -- roachSummoner (= cockroachMaster.summonRoach, the food-roach mechanic),
-    -- hexahiveSpawner, surveilanceMaster, egSpawner, kerf.
+    -- hexahiveSpawner, surveilanceMaster, egSpawner.
 
     ---------------------------------------------------------------------------
     -- Gamemode timer events (mainGamemode custom events started with
@@ -186,6 +189,11 @@ local CONFIG = {
         "firetank",            -- fire tank (/Game/test/firetank)
         "firetankDeploy",      -- fire tank deploy box
         "ufoDropper_tank",     -- UFO that drops a fire tank (event system)
+        -- signal events (1.0.3): what a blocked signal would cause if it still
+        -- arrives another way (already on a drive in an old save, cheat menu)
+        "theEvil",             -- "evil" processed to level 3: 2-min timer, then the evil ENDING (game over) if any copy is left
+        "deer_ded",            -- undead deer from the dead-deer carcass ("deer" processed to level 3): walks to you at night, hits you
+        "shitDuende",          -- duende figure in the base toilet ("shitDuende" downloaded)
     },
 
     -- Remove every mannequin, including the static / decorative ones and the
@@ -276,6 +284,7 @@ local CONFIG = {
         "/Game/objects/misc/NewBlueprint4444.NewBlueprint4444_C",
         "/Game/objects/misc/blooder.blooder_C",          -- splatters blood decals with a sound
         "/Game/objects/bloodSkeletonSpawner.bloodSkeletonSpawner_C", -- bloody skeleton stain
+        "/Game/objects/decal_skeletonBlood.decal_skeletonBlood_C",   -- (1.0.3) the blood decal it leaves (it spawns it on its first tick)
         "/Game/objects/bedEvent.bedEvent_C",             -- bed that drops you into the backrooms when woken
         -- borderline items, removed on request (v15f)
         "/Game/objects/bs_spawner.bs_spawner_C",         -- places the "bs" symbol stones out of sight
@@ -344,11 +353,26 @@ local CONFIG = {
         "arirGraff_5", "arirGraff_6",
     },
 
-    -- Signals whose sky object triggers a world event. Their weight in the
-    -- signal pool is set to 0 so they never show up.
+    -- Signals that trigger a scary event (or only show scary things). Their
+    -- weight in the signal pool is set to 0 so they never show up (the game's
+    -- own Ambient mode removes signals the same way).
+    -- What each one does, from the game's blueprints:
+    --   shitDuende   download    -> duende figure appears in the base toilet
+    --   shortArirTp  in the sky  -> Ariral teleport chamber appears in the base
+    --   evil         level 3     -> 2-min timer, then the evil ending (game over)
+    --   virus        download    -> virus pop-ups on the base computers (event lock)
+    --   trifo        download    -> spawns the Trifo UFO
+    --   deer         level 3     -> dead deer carcass appears; at night it raises
+    --                               an undead deer that walks to you and hits you
+    --   process      download    -> bloody skeleton (bones + blood) appears
+    --   ker          download    -> your Kerfur Omega turns spooky (ticker_kerf)
+    --   looker_*     in the sky  -> live camera view of a spot a looker watches
+    --   coffin, corpse2, arirAngry, flesh, planeteater: no event, creepy
+    --   sky object / images only
     SIGNAL_BLOCK = {
         "shitDuende", "shortArirTp", "evil", "coffin", "corpse2", "arirAngry", "virus",
         "trifo", "flesh", "planeteater",
+        "deer", "process", "ker",   -- 1.0.3
         "looker_bathroom", "looker_basement", "looker_gener", "looker_forest",
         "looker_stone", "looker_entrance",
     },
@@ -366,7 +390,7 @@ local CONFIG = {
 -------------------------------------------------------------------------------
 -- internals
 -------------------------------------------------------------------------------
-local MOD_VERSION = "1.0.2"
+local MOD_VERSION = "1.0.3"
 local TAG = "[ChillSandbox] "
 -- what the mod is doing, shown in the F8 report
 local status = { ticks = 0, readyTicks = 0, removed = 0, lastErr = nil, notReady = "not checked yet" }
