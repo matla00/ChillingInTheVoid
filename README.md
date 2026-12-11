@@ -114,6 +114,16 @@ loading a save). It is possible that you might catch a glimpse or a sound of one
   the tomte gnomes and Krampus. Christmas lights and the gifts from the tomte stay.
 - Halloween: the zombies. Decorations stay, and so do Easter and April Fools decorations.
 
+**Forbiddens** (the hidden entities on the wiki's Forbiddens page)
+- Removed: the Looker, the Corpsewalker, the Chime Guy, the Black Sphere, the White Door,
+  the Cognition, the Red Skeleton, the Walker, the Exit Door, the Mountain People,
+  the Siren Pole, the Bone Man, the Poolwalker and the Teleporting Shadows (in game)
+- The Fridge stays in the world but is switched off, so it can't chase you or crash the game.
+- Not touched: the Teleporting Shadows on the title screen (the mod does nothing on the menu)
+  and the Shadow Spider in the tutorial.
+- Friends from the Past, the Window Bat, the Censor Guy and gm_construct (with its Head,
+  False Kel and figures) aren't in game version 0.9.0, so there was nothing to remove.
+
 **Meta paranoia**
 - The meta paranoia log, its audio, the threat ambience and threat music are switched off.
 - Nothing can block pausing, saving or sleeping any more. Exceptions, as in the normal game:

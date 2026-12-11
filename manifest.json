@@ -1,6 +1,6 @@
 {
     "name": "ChillingInTheVoid",
-    "version_number": "1.0.1",
+    "version_number": "1.0.2",
     "website_url": "https://github.com/matla00/ChillingInTheVoid",
     "description": "Removes the spooks, scares and meta paranoia from Voices of the Void and turns it into a chill job simulator. Maintenance stays.",
     "dependencies": [

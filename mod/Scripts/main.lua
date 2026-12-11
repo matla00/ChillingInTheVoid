@@ -1,5 +1,5 @@
 --[[
-  Chilling in the Void (no spooks) 1.0.1  -  UE4SS Lua mod for Voices of the Void
+  Chilling in the Void (no spooks) 1.0.2  -  UE4SS Lua mod for Voices of the Void
   (internal name: ChillSandbox; MIT licence)
   Removes spooks / scary events in Infinite (and Ambient / Custom) mode,
   keeps maintenance (server breaking, dish drift, dish uncalibration),
@@ -290,6 +290,11 @@ local CONFIG = {
         "/Game/objects/antibreather_Child.antibreather_Child_C",
         "/Game/objects/centipedeHead.centipedeHead_C",               -- nest centipede
         "/Game/objects/centipedeSegmet.centipedeSegmet_C",
+        -- Forbiddens audit (1.0.2): wiki "Forbiddens" not covered before
+        "/Game/objects/NewBlueprint2.NewBlueprint2_C",   -- Corpsewalker: void figure placed by the map, teleports every 1-2 min, shows for a frame
+        "/Game/objects/NewBlueprint18.NewBlueprint18_C", -- Exit Door: spawned 1 km out after 12 h of play (black screen + QUITS the game)
+        "/Game/objects/NewBlueprint41.NewBlueprint41_C", -- Mountain People: giant figures on a far mountain (rare, when you look there)
+        "/Game/test/NewBlueprint23.NewBlueprint23_C",    -- dark figure in a trigger box that appears behind you with a sound
         -- NOT here on purpose: the map-edge fridge (/Game/objects/fridge)
         -- QUITS the game when destroyed and the border respawns it; it is
         -- switched off instead (see fixOddities). The herb field and the
@@ -361,7 +366,7 @@ local CONFIG = {
 -------------------------------------------------------------------------------
 -- internals
 -------------------------------------------------------------------------------
-local MOD_VERSION = "1.0.1"
+local MOD_VERSION = "1.0.2"
 local TAG = "[ChillSandbox] "
 -- what the mod is doing, shown in the F8 report
 local status = { ticks = 0, readyTicks = 0, removed = 0, lastErr = nil, notReady = "not checked yet" }
