@@ -1,0 +1,26 @@
+name: Bug or crash
+description: The game crashes, runs slowly, or the mod does something wrong
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead? Paste the fatal error text if the game crashed.
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Report and log
+      description: |
+        If the game still runs: wait about 30 seconds after loading, press F8, and attach
+        ChillingInTheVoid_report.txt from %LOCALAPPDATA%\VotV\Saved.
+        If you have it, attach UE4SS.log too.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Mod version, game version, which UE4SS, and other mods you use
+    validations:
+      required: true

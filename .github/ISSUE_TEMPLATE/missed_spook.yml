@@ -1,0 +1,27 @@
+name: Missed spook
+description: Something spooky still shows up with the mod installed
+labels: ["missed spook"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you see or hear?
+      description: Where were you, what time was it in game, and what happened?
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: F8 report
+      description: |
+        Load your save, wait about 30 seconds, stand near the spook and press F8.
+        Then open %LOCALAPPDATA%\VotV\Saved (Win+R, paste it, Enter) and drag
+        ChillingInTheVoid_report.txt into this box.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Mod version, game version, and which UE4SS (updated 4.0 dll, shimloader's own, or manual install)
+      placeholder: "mod 1.0.1, game 0.9.0, UE4SS 4.0 dll swap"
