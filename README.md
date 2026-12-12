@@ -45,7 +45,9 @@ loading a save). It is possible that you might catch a glimpse or a sound of one
 > unreal_shimloader puts the old file back, so do this again after a shimloader update. Other mods
 > that only work with the old UE4SS may not like the newer one.
 
-3. Start the game with **Start modded** in the mod manager.
+3. Optional: also install **ModUtils** (by acitulen) from the Online tab to get an in-game options menu
+   (see Settings). The mod works fine without it.
+4. Start the game with **Start modded** in the mod manager.
 
 **Manual install**
 1. Install UE4SS 4.0 (experimental, RE-UE4SS) for Voices of the Void yourself. Older UE4SS versions
@@ -53,6 +55,8 @@ loading a save). It is possible that you might catch a glimpse or a sound of one
 2. Copy the `mod` folder from this download into `VotV\Binaries\Win64\ue4ss\Mods\` (or `...\Win64\Mods\`,
    depending on your UE4SS version), and rename it to `ChillingInTheVoid`.
 3. It must contain `enabled.txt` and `Scripts\main.lua`.
+4. Optional: install [ModUtils](https://thunderstore.io/c/voices-of-the-void/p/acitulen/ModUtils/) as its
+   own page describes, for the in-game options menu.
 
 **Uninstall:** remove or disable the mod in the mod manager. For a manual install, delete the
 `ChillingInTheVoid` folder or its `enabled.txt`. See the FAQ for what happens to a save.
@@ -268,6 +272,7 @@ Please report them (see above).
 
 - Voices of the Void by EternityDev (MrDrNose).
 - UE4SS by the RE-UE4SS team, and unreal_shimloader by Thunderstore.
+- The optional options menu uses ModUtils by Acitulen (not included, install it separately).
 - Licence: MIT.
 
 ## Planned
