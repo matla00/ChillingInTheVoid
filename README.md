@@ -180,6 +180,9 @@ game. Good to know:
 - The 3 AM checkboxes only matter while "Block the 3 AM scares" is on.
 - Without ModUtils you can do the same with `KEEP_SPOOKS` in `main.lua` (see below).
 
+Not sure what a spook does? The [spook map](https://raw.githubusercontent.com/matla00/ChillingInTheVoid/refs/heads/main/Spook%20map%20Voices%20of%20the%20Void.png)
+shows every spook in the same groups as the menu, what causes it, what it does to you and how the mod stops it.
+
 ### Settings in main.lua
 
 All settings are in the `CONFIG` table at the top of `Scripts\main.lua`. Edit it with a text editor and
