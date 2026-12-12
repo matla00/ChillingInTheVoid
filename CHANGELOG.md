@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1
+- New: choose what to block. The ModUtils menu has a second section, "Chilling in the Void: what to block",
+  with a checkbox for every spook (about 100), sorted into Signals, Creatures, Ghosts and figures, Events,
+  Sky and weather, 3 AM and Objects and places. Uncheck one to keep it in your game.
+- Without ModUtils the same works through the new KEEP_SPOOKS setting in main.lua.
+- A signal switched back on gets its normal chance to show up again.
+- The Insomniac and the Cognition (its rare version that crashes the game) have separate checkboxes.
+
 ## 1.1.0
 - New: in-game options menu through ModUtils (by Acitulen), now installed as a dependency. The main
   settings show up under Settings > Mod configs (or Ctrl+Shift+C in game). If you disable ModUtils,

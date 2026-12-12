@@ -171,6 +171,15 @@ choose **Mod configs**, or press **Ctrl+Shift+C** in game, then look for **Chill
 Changes apply within a few seconds and are remembered for all saves. The menu has the settings marked
 "menu" in the table below. Without ModUtils the mod works the same and uses `main.lua` instead.
 
+**Choose what to block.** A second section, **Chilling in the Void: what to block**, has a checkbox for
+every spook the mod removes, sorted into Signals, Creatures, Ghosts and figures, Events, Sky and weather,
+3 AM and Objects and places. Checked means blocked (the default). Uncheck one to keep that spook in your
+game. Good to know:
+- A spook you switch back on can show up again from then on. Some only come back after you reload the
+  save, because their timer was already stopped for this session.
+- The 3 AM checkboxes only matter while "Block the 3 AM scares" is on.
+- Without ModUtils you can do the same with `KEEP_SPOOKS` in `main.lua` (see below).
+
 ### Settings in main.lua
 
 All settings are in the `CONFIG` table at the top of `Scripts\main.lua`. Edit it with a text editor and
@@ -194,6 +203,7 @@ Settings you might want to change (`true` = on, `false` = off):
 | `THREE_AM_SKIP_CLOCK` | `false` | The old way: the clock jumps from 3:00 to 4:00 (menu) |
 | `NO_DREAMS` | `true` | No dreams or nightmares (menu) |
 | `BLOCK_SIX_HOUR_DIALOGUE` | `true` | Skips the "have you seen it?" dialogue after six hours of play. This is remembered globally, so it stays seen in Story too (menu) |
+| `KEEP_SPOOKS` | `{}` | Spooks to keep instead of block, by id, for example `{ "funguy", "signal_trifo" }`. The ids are in the `SPOOKS` list in `main.lua` (menu: one checkbox each) |
 | `KEEP_WISP` | `"wisp"` | The one wisp colour that stays (pink) |
 | `ACTIVE_GAMEMODES` | Infinite, Custom, Ambient | Which modes the mod works in. Sandbox can be switched on too (menu) |
 | `REPORT_KEY` | `"F8"` | Key that writes the report file (see below). `nil` turns it off |

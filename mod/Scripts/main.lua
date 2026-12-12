@@ -1,5 +1,5 @@
 --[[
-  Chilling in the Void (no spooks) 1.1.0  -  UE4SS Lua mod for Voices of the Void
+  Chilling in the Void (no spooks) 1.1.1  -  UE4SS Lua mod for Voices of the Void
   (internal name: ChillSandbox; MIT licence)
   Removes spooks / scary events in Infinite (and Ambient / Custom) mode,
   keeps maintenance (server breaking, dish drift, dish uncalibration),
@@ -56,6 +56,10 @@ local CONFIG = {
     -- game), and the values picked there win over the ones in this file.
     -- Without ModUtils nothing changes: this file is used as before.
     MODUTILS_MENU = true,
+    -- (1.1.1) Spooks to KEEP (not block), by their id from the SPOOKS list
+    -- further down, e.g. { "funguy", "signal_trifo" }. With ModUtils each
+    -- spook also has its own checkbox in the menu.
+    KEEP_SPOOKS = {},
 
     ---------------------------------------------------------------------------
     -- 1. Meta paranoia
@@ -399,7 +403,7 @@ local CONFIG = {
 -------------------------------------------------------------------------------
 -- internals
 -------------------------------------------------------------------------------
-local MOD_VERSION = "1.1.0"
+local MOD_VERSION = "1.1.1"
 local TAG = "[ChillSandbox] "
 -- what the mod is doing, shown in the F8 report
 local status = { ticks = 0, readyTicks = 0, removed = 0, lastErr = nil, notReady = "not checked yet" }
@@ -430,6 +434,206 @@ local function toSet(list, suffix)
     return s
 end
 
+-------------------------------------------------------------------------------
+-- (1.1.1) every blocked thing, grouped by the spook it belongs to, so each
+-- spook can be kept on its own (KEEP_SPOOKS / the ModUtils menu).
+--   cls     short class names (destroyed)      paths   full class paths
+--   timers  gamemode timers (cleared)           signals signal names (weight 0)
+--   rules   3 AM rule classes                   flags   other special cases
+-- Something listed under two spooks is kept if either of them is kept.
+-------------------------------------------------------------------------------
+local SPOOKS = {
+    -- Creatures
+    { id = "zombies", group = "Creatures", name = "Zombies and the zombie horde",
+      cls = { "npc_zombie", "npc_zombie_alien", "npc_zombie_alienSummoner", "npc_zombie_bucketHead",
+              "npc_zombie_conehead", "npc_zombie_corpse", "npc_zombie_deer", "npc_zombie_erie",
+              "npc_zombie_jacko", "npc_zombie_pumpkinhead", "npc_zombie_skele", "npc_zombie_skeleBloody",
+              "npc_zombie_skeleVarg", "npc_zombie_skerfuro", "npc_zombie_wheeler", "zombieHordeController" } },
+    { id = "krampus", group = "Creatures", name = "Krampus", cls = { "npc_krampus" } },
+    { id = "goreslithers", group = "Creatures", name = "Gore slithers",
+      cls = { "npc_goreSlither", "npc_goreSlither_cheese", "goreSlithersSpawner" } },
+    { id = "ariral_pranksters", group = "Creatures", name = "Angry Ariral pranksters",
+      cls = { "npc_ariral_shooter", "npc_ariral_pigBeater", "npc_arirGunStealer" } },
+    { id = "insomniac", group = "Creatures", name = "Insomniac (ghost eyes when low on stamina)",
+      cls = { "insomniac", "ticker_insomniacSpawner" } },
+    -- the Cognition is insomniac_Child: a rare (0.1 %) Insomniac that chases
+    -- you at once and, if it catches you, saves and crashes the game
+    { id = "cognition", group = "Creatures", name = "Cognition (rare, crashes the game)",
+      cls = { "insomniac_Child", "ticker_insomniacSpawner" } },
+    { id = "fossilhounds", group = "Creatures", name = "Fossil hounds",
+      cls = { "fossilhound", "ticker_fossilhoundSpawner" } },
+    { id = "grayboars", group = "Creatures", name = "Gray boars and the boar invasion",
+      cls = { "grayboar", "grayboar_overcharged", "grayBoarSpawner", "boarInvasion" } },
+    { id = "eyer", group = "Creatures", name = "Eyer (teeth monster)", cls = { "eyer", "ticker_eyers" } },
+    { id = "funguy", group = "Creatures", name = "Funguy (mushroom man)",
+      cls = { "npc_funguy" }, timers = { "tickerFunguy" } },
+    { id = "walkingpine", group = "Creatures", name = "Walking pine tree", cls = { "walkingTree", "ticker_treeSpawner" } },
+    { id = "meateater", group = "Creatures", name = "Meat locker thief", cls = { "meatEater" } },
+    { id = "puddle", group = "Creatures", name = "Hunting void puddle", cls = { "puddle" } },
+    { id = "murderkerfur", group = "Creatures", name = "Murder kerfur and kerfur possessor",
+      cls = { "murderKerfur", "murderKerfuroDig", "kerfusPossessor" } },
+    { id = "firetank", group = "Creatures", name = "Fire tank and its UFO drop",
+      cls = { "firetank", "firetankDeploy", "ufoDropper_tank" } },
+    { id = "killerwisps", group = "Creatures", name = "Killer (yellow) wisps and wisp swarm",
+      cls = { "killerwisp", "killerWispSpawner", "trigger_wispSwarm", "ticker_yellowWispSpawner" } },
+    { id = "wildwisps", group = "Creatures", name = "Coloured wild wisps",
+      cls = { "ticker_wispSpawner" }, flags = { "wisps" } },
+    { id = "fleshmonster", group = "Creatures", name = "Flesh monster (microwaved plush)",
+      cls = { "npc_angryErieFlesh" }, paths = { "/Game/objects/npc/npc_angryErieFlesh.npc_angryErieFlesh_C" } },
+    { id = "antibreathers", group = "Creatures", name = "Antibreather nest",
+      paths = { "/Game/objects/antibreatherSPawner.antibreatherSPawner_C", "/Game/objects/antibreather.antibreather_C",
+                "/Game/objects/antibreather_Child.antibreather_Child_C", "/Game/objects/centipedeHead.centipedeHead_C",
+                "/Game/objects/centipedeSegmet.centipedeSegmet_C" } },
+    { id = "lakeentity", group = "Creatures", name = "Lake entity that pulls you under",
+      paths = { "/Game/objects/lakeglow.lakeglow_C" } },
+
+    -- Ghosts and figures
+    { id = "skerfurowalkers", group = "Ghosts and figures", name = "Skerfuro walkers",
+      cls = { "skerfuroWalk", "skerfuroWalk_blue", "skerfuroWalk_pink", "skerfuroWalk_red", "skerfuroWalk_rgbGamer" } },
+    { id = "spookers", group = "Ghosts and figures", name = "Spookers", cls = { "spooker", "spookpath" } },
+    { id = "lockercorpses", group = "Ghosts and figures", name = "Locker corpses and heads in lockers",
+      cls = { "lockerCorpse" }, timers = { "ticker_lockerhead" } },
+    { id = "screamingcorpses", group = "Ghosts and figures", name = "Screaming corpses",
+      cls = { "screamingCorpse", "screamingCorpseController" } },
+    { id = "ghostcar", group = "Ghosts and figures", name = "Ghost car", cls = { "ghostcar", "ghostcarSpawner" } },
+    { id = "poolwalkers", group = "Ghosts and figures", name = "Poolwalker figures", cls = { "poolwalker", "ticker_gost" } },
+    { id = "figura", group = "Ghosts and figures", name = "Dark figura far away", cls = { "figura" }, timers = { "CustomEvent_3" } },
+    { id = "watcher", group = "Ghosts and figures", name = "Hidden skerfuro watcher", cls = { "NewBlueprint7", "ticker_bp7Spawner" } },
+    { id = "walkingmannequins", group = "Ghosts and figures", name = "Walking mannequins",
+      cls = { "ticker_mannequinSpawner", "mannequinTp", "prop_wMannequin", "prop_wAlien", "prop_wAlien1",
+              "prop_wAlien2", "wMannequinSpawn" } },
+    { id = "doorknocker", group = "Ghosts and figures", name = "Knocker behind the metal door", cls = { "kocker" } },
+    { id = "ventcrawler", group = "Ghosts and figures", name = "Vent crawler", paths = { "/Game/objects/ventCrawler.ventCrawler_C" } },
+    { id = "paperalien", group = "Ghosts and figures", name = "Paper alien jumpscare",
+      paths = { "/Game/objects/alienJump.alienJump_C", "/Game/objects/alienJump_instantSpawn.alienJump_instantSpawn_C" } },
+    { id = "footsteps", group = "Ghosts and figures", name = "Footsteps that follow you",
+      paths = { "/Game/objects/noiser.noiser_C", "/Game/objects/noiser1.noiser1_C" } },
+    { id = "blackorb", group = "Ghosts and figures", name = "Black orb (Black Sphere)",
+      paths = { "/Game/objects/misc/blackballSpawner.blackballSpawner_C", "/Game/objects/npc/npc_orborb.npc_orborb_C" } },
+    { id = "pyramid", group = "Ghosts and figures", name = "Walking pyramid",
+      paths = { "/Game/objects/piramidSpawner.piramidSpawner_C", "/Game/objects/piramid2.piramid2_C" } },
+    { id = "corpsewalker", group = "Ghosts and figures", name = "Corpsewalker", paths = { "/Game/objects/NewBlueprint2.NewBlueprint2_C" } },
+    { id = "mountainpeople", group = "Ghosts and figures", name = "Mountain People", paths = { "/Game/objects/NewBlueprint41.NewBlueprint41_C" } },
+    { id = "figurebehind", group = "Ghosts and figures", name = "Dark figure behind you", paths = { "/Game/test/NewBlueprint23.NewBlueprint23_C" } },
+    { id = "standstillfigure", group = "Ghosts and figures", name = "Dark figure when you stand still",
+      paths = { "/Game/objects/NewBlueprint5.NewBlueprint5_C" }, timers = { "CustomEvent_6" } },
+
+    -- Events
+    { id = "fallingbody", group = "Events", name = "Falling body", cls = { "theBody" }, timers = { "tickerBody" } },
+    { id = "goreapparition", group = "Events", name = "Gore and bones apparition", cls = { "NewBlueprint4" }, timers = { "CustomEvent_4" } },
+    { id = "radiotowerpoof", group = "Events", name = "Radio tower poof", cls = { "radiotowerPoof" }, timers = { "ticker_radiotowerPoof" } },
+    { id = "lightsout", group = "Events", name = "Lights-out event", cls = { "event_lightsTurnoffer" } },
+    { id = "basevoid", group = "Events", name = "Base void", cls = { "basevoid" } },
+    { id = "flicker", group = "Events", name = "Light flickering", cls = { "ticker_flickerer" } },
+    { id = "susholes", group = "Events", name = "Sus dirt holes", cls = { "ticker_susHoleSpawner" } },
+    { id = "fakecrash", group = "Events", name = "Fake crashes that quit the game",
+      cls = { "NewBlueprint17", "ticker_tick" }, paths = { "/Game/objects/misc/lstskl.lstskl_C" } },
+    { id = "bedmaze", group = "Events", name = "Bed that drops you into a maze", paths = { "/Game/objects/bedEvent.bedEvent_C" } },
+    { id = "blood", group = "Events", name = "Blood splatters and skeleton stain",
+      paths = { "/Game/objects/misc/blooder.blooder_C", "/Game/objects/bloodSkeletonSpawner.bloodSkeletonSpawner_C",
+                "/Game/objects/decal_skeletonBlood.decal_skeletonBlood_C" } },
+    { id = "exitdoor", group = "Events", name = "Exit Door after 12 hours", paths = { "/Game/objects/NewBlueprint18.NewBlueprint18_C" } },
+    { id = "smallscares", group = "Events", name = "Small scares (roar, forest moan, skeleton chair, green fire)",
+      cls = { "trigger_bigmRoar", "trigger_forestMoan", "triggerBase_skeleChair", "greenfireChecker", "madnessCombatMaster" } },
+
+    -- Sky and weather
+    { id = "redsky", group = "Sky and weather", name = "Red sky", cls = { "redSkyEvent" } },
+    { id = "blackfog", group = "Sky and weather", name = "Black fog", cls = { "blackFog" } },
+    { id = "badsun", group = "Sky and weather", name = "Bad sun", cls = { "badSun" } },
+    { id = "sunfire", group = "Sky and weather", name = "Staring at the sun sets you on fire", cls = { "ticker_eyeburn" } },
+    { id = "fleshrain", group = "Sky and weather", name = "Flesh rain", cls = { "event_fleshRain" } },
+    { id = "boarwar", group = "Sky and weather", name = "Fossil boar war", cls = { "event_fossilBoarWar", "grayEventController" } },
+    { id = "whitefog", group = "Sky and weather", name = "White fog or snowstorm with its UFO",
+      cls = { "superFog", "HoelUfo", "hoelUfoAttack" }, flags = { "superfog" } },
+    { id = "skyeye", group = "Sky and weather", name = "Eye in the sky", flags = { "skyeye" } },
+    { id = "skyfigure", group = "Sky and weather", name = "Invisible sky figure", cls = { "NewBlueprint19" }, timers = { "CustomEvent_7" } },
+    { id = "lakeglow", group = "Sky and weather", name = "Lake glow on full-moon nights", timers = { "ticker_lakeMonsert" } },
+
+    -- 3 AM (only while "Block the 3 AM scares" is on)
+    { id = "3am_door", group = "3 AM", name = "Wandering door (White Door)", cls = { "TheDoor" } },
+    { id = "3am_altar", group = "3 AM", name = "Altar portal", cls = { "altarPortal" } },
+    { id = "3am_furfur", group = "3 AM", name = "Hole to the furfur altar", cls = { "furfurAltarSpawner" } },
+    { id = "3am_sobbing", group = "3 AM", name = "Sobbing", cls = { "sobber" } },
+    { id = "3am_lamps", group = "3 AM", name = "Blinking lamps", cls = { "lampBlinker" } },
+    { id = "3am_dish", group = "3 AM", name = "Thing on the dish", cls = { "NewBlueprint3" } },
+    { id = "3am_toilet", group = "3 AM", name = "Creature from the toilet (3:33)", cls = { "wendussy" } },
+    { id = "3am_abplush", group = "3 AM", name = "Hidden AB plush (3:33)", cls = { "ABplushSpawner" } },
+    { id = "3am_camera", group = "3 AM", name = "Cursed camera", rules = { "prop_camera_cursed_C" } },
+    { id = "3am_biotoilet", group = "3 AM", name = "Bio-toilet secret", rules = { "prop_biotoilet_C" } },
+    { id = "3am_hallway", group = "3 AM", name = "Endless hallway door (3:33)", rules = { "hallwayDoor_C" } },
+    { id = "3am_stairs", group = "3 AM", name = "Endless stairs (3:33)", rules = { "stairWall_C" } },
+    { id = "3am_freezerglow", group = "3 AM", name = "Glowing freezer door", rules = { "fridgeGlow_C" } },
+    { id = "3am_minigame", group = "3 AM", name = "Death variant of the server minigame", flags = { "minigame" } },
+
+    -- Signals
+    { id = "signal_lookers", group = "Signals", name = "Looker signals (all six)",
+      signals = { "looker_bathroom", "looker_basement", "looker_gener", "looker_forest", "looker_stone", "looker_entrance" } },
+    { id = "signal_evil", group = "Signals", name = "evil (the evil ending)", signals = { "evil" }, cls = { "theEvil" } },
+    { id = "signal_deer", group = "Signals", name = "deer (undead deer)", signals = { "deer" }, cls = { "deer_ded" } },
+    { id = "signal_ker", group = "Signals", name = "ker (creepy Kerfur Omega)", signals = { "ker" }, cls = { "ticker_kerf" } },
+    { id = "signal_process", group = "Signals", name = "process (bloody skeleton)", signals = { "process" },
+      paths = { "/Game/objects/decal_skeletonBlood.decal_skeletonBlood_C" } },
+    { id = "signal_duende", group = "Signals", name = "shitDuende (toilet creature)", signals = { "shitDuende" }, cls = { "shitDuende" } },
+    { id = "signal_arirtp", group = "Signals", name = "Short Ariral teleport", signals = { "shortArirTp" } },
+    { id = "signal_virus", group = "Signals", name = "virus (computer pop-ups)", signals = { "virus" }, cls = { "trigger_virus" } },
+    { id = "signal_trifo", group = "Signals", name = "trifo (UFO)", signals = { "trifo" }, cls = { "ufo_trifo" } },
+    { id = "signal_planeteater", group = "Signals", name = "planet eater", signals = { "planeteater" } },
+
+    -- Objects and places
+    { id = "voidshape", group = "Objects and places", name = "Black void shape at the edge of vision",
+      paths = { "/Game/objects/NewBlueprint8.NewBlueprint8_C" } },
+    { id = "log", group = "Objects and places", name = "Vanishing log", paths = { "/Game/objects/misc/log.log_C" } },
+    { id = "boneman", group = "Objects and places", name = "Bone figure (boneman)", paths = { "/Game/objects/boneman.boneman_C" } },
+    { id = "sirenpole", group = "Objects and places", name = "Wandering siren pole", paths = { "/Game/objects/sirenpost.sirenpost_C" } },
+    { id = "chimeguy", group = "Objects and places", name = "Rain apparition with bells (Chime Guy)",
+      paths = { "/Game/objects/NewBlueprint14.NewBlueprint14_C" } },
+    { id = "candleghost", group = "Objects and places", name = "Candle ghost", paths = { "/Game/objects/misc/gost.gost_C" } },
+    { id = "footprints", group = "Objects and places", name = "Footprints when you look away", paths = { "/Game/objects/misc/fprints.fprints_C" } },
+    { id = "church", group = "Objects and places", name = "Cursed church", paths = { "/Game/objects/church.church_C" } },
+    { id = "graffiti", group = "Objects and places", name = "Moving graffiti", paths = { "/Game/objects/rorGraf.rorGraf_C" } },
+    { id = "darkrock", group = "Objects and places", name = "Turning dark rock", paths = { "/Game/objects/darkrock.darkrock_C" } },
+    { id = "goat", group = "Objects and places", name = "Watching goat statue", paths = { "/Game/objects/misc/goat.goat_C" } },
+    { id = "pentagram", group = "Objects and places", name = "Pentagram", paths = { "/Game/objects/NewBlueprint15.NewBlueprint15_C" } },
+    { id = "wanderer", group = "Objects and places", name = "Paranormal wanderer", paths = { "/Game/objects/NewBlueprint16.NewBlueprint16_C" } },
+    { id = "ritualbox", group = "Objects and places", name = "Bone ritual box (quits the game)",
+      paths = { "/Game/objects/misc/NewBlueprint1.NewBlueprint1_C", "/Game/objects/misc/NewBlueprint.NewBlueprint_C" } },
+    { id = "lockerlooker", group = "Objects and places", name = "Do not look into the locker (quits the game)",
+      paths = { "/Game/objects/triggers/trigger_lockerLooker.trigger_lockerLooker_C" } },
+    { id = "fleshcave", group = "Objects and places", name = "Flesh cave", paths = { "/Game/objects/misc/fleshroom.fleshroom_C" } },
+    { id = "bonepile", group = "Objects and places", name = "Sobbing bone pile",
+      paths = { "/Game/objects/misc/NewBlueprint44.NewBlueprint44_C", "/Game/objects/misc/NewBlueprint444.NewBlueprint444_C",
+                "/Game/objects/misc/NewBlueprint4444.NewBlueprint4444_C" } },
+    { id = "symbolstones", group = "Objects and places", name = "Strange symbol stones",
+      paths = { "/Game/objects/bs_spawner.bs_spawner_C", "/Game/objects/bs.bs_C" } },
+    { id = "erieplush", group = "Objects and places", name = "Erie plush that rises or comes alive",
+      paths = { "/Game/objects/erieZone.erieZone_C", "/Game/objects/eriePlushLive.eriePlushLive_C",
+                "/Game/objects/eriePlushLive_evil.eriePlushLive_evil_C", "/Game/objects/eriePlushLive_good.eriePlushLive_good_C" },
+      flags = { "erie" } },
+    { id = "herbfield", group = "Objects and places", name = "Herb field storm and scream", flags = { "herbfield" } },
+    { id = "edgefridge", group = "Objects and places", name = "Map-edge fridge (quits the game)", flags = { "fridge" } },
+}
+-- the order the groups appear in the menu
+local SPOOK_GROUPS = { "Signals", "Creatures", "Ghosts and figures", "Events", "Sky and weather", "3 AM",
+                       "Objects and places" }
+
+-- filled by buildKeep(): what is kept because its spook is set to keep
+local KEEP = { cls = {}, paths = {}, timers = {}, signals = {}, rules = {}, flags = {} }
+local function buildKeep()
+    for _, t in pairs(KEEP) do for k in pairs(t) do t[k] = nil end end
+    local keepIds = toSet(CONFIG.KEEP_SPOOKS)
+    for _, sp in ipairs(SPOOKS) do
+        if keepIds[sp.id] then
+            for _, c in ipairs(sp.cls or {}) do KEEP.cls[c .. "_C"] = true end
+            for _, p in ipairs(sp.paths or {}) do KEEP.paths[p] = true end
+            for _, t in ipairs(sp.timers or {}) do KEEP.timers[t] = true end
+            for _, n in ipairs(sp.signals or {}) do KEEP.signals[n] = true end
+            for _, r in ipairs(sp.rules or {}) do KEEP.rules[r] = true end
+            for _, f in ipairs(sp.flags or {}) do KEEP.flags[f] = true end
+        end
+    end
+end
+buildKeep()
+
 -- (1.1.0) filled by buildDestroySet(); rebuilt when a setting changes in the
 -- ModUtils menu, so the table itself is kept and only its contents change
 local DESTROY = {}
@@ -446,12 +650,19 @@ local function buildDestroySet()
     if CONFIG.REMOVE_CHRISTMAS then
         for k in pairs(toSet(CONFIG.CHRISTMAS_CLASSES, "_C")) do DESTROY[k] = true end
     end
+    for k in pairs(KEEP.cls) do DESTROY[k] = nil end
 end
 buildDestroySet()
 local MANN_MESHES = toSet(CONFIG.MANNEQUIN_MESHES)
-local WISPS        = toSet(CONFIG.BLOCK_WISPS, "_C")
+local WISPS        = {}
 local KEEP_WISP    = (CONFIG.KEEP_WISP or "") .. "_C"
-WISPS[KEEP_WISP]   = nil
+local function buildWisps()
+    for k in pairs(WISPS) do WISPS[k] = nil end
+    if KEEP.flags.wisps then return end
+    for k in pairs(toSet(CONFIG.BLOCK_WISPS, "_C")) do WISPS[k] = true end
+    WISPS[KEEP_WISP] = nil
+end
+buildWisps()
 local EVENT_OK     = toSet(CONFIG.EVENT_ALLOW)
 local SPECIAL_OK   = toSet(CONFIG.SPECIAL_EVENT_ALLOW)
 local SIGNAL_BAD   = toSet(CONFIG.SIGNAL_BLOCK)
@@ -660,8 +871,10 @@ local function buildSweepList()
     for i = #sweepList, 1, -1 do sweepList[i] = nil end
     for k in pairs(DESTROY) do table.insert(sweepList, k) end
     for k in pairs(WISPS) do if not DESTROY[k] then table.insert(sweepList, k) end end
-    for short in pairs(BY_PATH) do
-        if not DESTROY[short] and not WISPS[short] then table.insert(sweepList, short) end
+    for short, set in pairs(BY_PATH) do
+        local any = false
+        for p in pairs(set) do if not KEEP.paths[p] then any = true end end
+        if any and not DESTROY[short] and not WISPS[short] then table.insert(sweepList, short) end
     end
     table.sort(sweepList)
 end
@@ -688,12 +901,17 @@ local function sweepSlice(count)
             for _, a in ipairs(all) do
                 if valid(a) then
                     if DESTROY[cls] then
-                        pcall(destroyActor, a, cls)
+                        -- FindAllOf also returns subclasses: skip one whose own
+                        -- class is kept (e.g. the Cognition is an Insomniac)
+                        local real = className(a)
+                        if not (real and real ~= cls and KEEP.cls[real]) then
+                            pcall(destroyActor, a, cls)
+                        end
                     elseif WISPS[cls] then
                         pcall(handleWisp, a, cls)
                     elseif BY_PATH[cls] then
                         local p = classPathOf(a)
-                        if p and BY_PATH[cls][p] then pcall(destroyActor, a, p) end
+                        if p and BY_PATH[cls][p] and not KEEP.paths[p] then pcall(destroyActor, a, p) end
                     end
                 end
             end
@@ -811,12 +1029,12 @@ local function fixTimers(gm)
     local ksl = getKSL()
     if not valid(ksl) then return end
     for _, fn in ipairs(CONFIG.BLOCK_GAMEMODE_TIMERS) do
-        pcall(function()
+        if not KEEP.timers[fn] then pcall(function()
             if ksl:K2_IsTimerActive(gm, fn) then
                 ksl:K2_ClearTimer(gm, fn)
                 blocked("timer " .. fn)
             end
-        end)
+        end) end
     end
 end
 
@@ -885,7 +1103,7 @@ local function fixDialogue(gm)
 end
 
 local function fixSky(gm)
-    if not CONFIG.BLOCK_SKY_EYE then return end
+    if not CONFIG.BLOCK_SKY_EYE or KEEP.flags.skyeye then return end
     pcall(function()
         local dnc = gm.daynightCycle
         if not valid(dnc) then return end
@@ -911,6 +1129,7 @@ skip3am = function(dnc)
 end
 
 local function signalBlocked(name)
+    if KEEP.signals[name] then return false end
     if SIGNAL_BAD[name] then return true end
     if CONFIG.SIGNAL_USE_AMBIENT_FILTER and AMBIENT_FLAGGED[name] and not SIGNAL_OK[name] then
         return true
@@ -918,17 +1137,30 @@ local function signalBlocked(name)
     return false
 end
 
+-- original weights of the signals set to 0, so a signal switched back on in
+-- the menu gets its weight back (per gamemode, i.e. per loaded world)
+local zeroed = { gmAddr = nil, w = {} }
 local function fixSignals(gm)
     pcall(function()
+        local a = nil
+        pcall(function() a = gm:GetAddress() end)
+        if a ~= zeroed.gmAddr then zeroed.gmAddr, zeroed.w = a, {} end
         local names = gm.allObjectsNames
         local weights = gm.allObjectsWeights
         local n = names:GetArrayNum()
         if n == 0 or weights:GetArrayNum() ~= n then return end
         for i = 1, n do
             local nm = names[i]:ToString()
-            if signalBlocked(nm) and weights[i] ~= 0.0 then
-                weights[i] = 0.0
-                blocked("signal " .. nm)
+            if signalBlocked(nm) then
+                if weights[i] ~= 0.0 then
+                    zeroed.w[nm] = weights[i]
+                    weights[i] = 0.0
+                    blocked("signal " .. nm)
+                end
+            elseif zeroed.w[nm] and weights[i] == 0.0 then
+                weights[i] = zeroed.w[nm]
+                zeroed.w[nm] = nil
+                dlog("signal " .. nm .. " allowed again")
             end
         end
     end)
@@ -949,27 +1181,27 @@ local function fixOddities()
     -- Map-edge fridge: its tick watches for the player outside the map and
     -- then pauses, freezes input and quits. Destroying it quits too, so its
     -- tick is just switched off. The invisible border walls stay.
-    eachByPath("fridge_C", "/Game/objects/fridge.fridge_C", function(a)
+    if not KEEP.flags.fridge then eachByPath("fridge_C", "/Game/objects/fridge.fridge_C", function(a)
         if a:IsActorTickEnabled() then
             a:SetActorTickEnabled(false)
             blocked("map-edge fridge (tick off)")
         end
-    end)
+    end) end
     -- Stolas herb field: 8 harvests make it "angry" (forest scream, slow-mo,
     -- lightning storm aimed at you). Keep harvests below 8; herbs still grow.
-    eachByPath("outsideChurch_C", "/Game/objects/outsideChurch.outsideChurch_C", function(a)
+    if not KEEP.flags.herbfield then eachByPath("outsideChurch_C", "/Game/objects/outsideChurch.outsideChurch_C", function(a)
         if (a.harvests or 0) > 6 then a.harvests = 6 end
         if a.angry then
             a.angry = false
             a.initAngryDelay = false
             blocked("herb field storm (calmed)")
         end
-    end)
+    end) end
     -- Ordinary Erie plush: feeding it raises a chance (= fullness) that it
     -- comes alive. A negative fullness makes that chance zero.
-    eachByPath("prop_eriePlush_C", "/Game/objects/prop_eriePlush.prop_eriePlush_C", function(a)
+    if not KEEP.flags.erie then eachByPath("prop_eriePlush_C", "/Game/objects/prop_eriePlush.prop_eriePlush_C", function(a)
         if (a.fullness or 0) > -0.5 then a.fullness = -1.0 end
-    end)
+    end) end
 end
 
 local function slowTick(gm)
@@ -1060,7 +1292,7 @@ local function threeAmWatch(dnc)
     inHour3 = true
     restoreAll(true, h, m)
     for _, r in ipairs(THREE_AM_RULES) do
-        if r.win(h, m) then
+        if r.win(h, m) and not KEEP.rules[r.cls] then
             for _, a in ipairs(findAll(r.cls)) do
                 if valid(a) then
                     local addr = addrOf(a)
@@ -1080,7 +1312,7 @@ end
 
 -- server repair minigame: undo the 20 % "death" variant rolled at 3:33
 local function fixMinigame(gm, dnc)
-    if not CONFIG.THREE_AM_BLOCK then return end
+    if not CONFIG.THREE_AM_BLOCK or KEEP.flags.minigame then return end
     pcall(function()
         local t = dnc.timeZ
         if not (t.X == 3 and t.Y >= 33) then return end
@@ -1119,10 +1351,18 @@ local function neverBlock(gm)
     end)
 end
 
+local superFogOff = false   -- the mod switched the super fog event off
 local function fixSuperFog(dnc)
     pcall(function()
+        if KEEP.flags.superfog then
+            -- kept in the menu: switch it back on if the mod switched it off
+            if superFogOff and not dnc.enable_superfog then dnc.enable_superfog = true end
+            superFogOff = false
+            return
+        end
         if dnc.enable_superfog then
             dnc.enable_superfog = false
+            superFogOff = true
             blocked("super fog event (disabled)")
         end
     end)
@@ -1177,7 +1417,28 @@ local MU_ENTRIES = {
     { sub = "Report and log", name = "Log removals", type = 0, key = "LOG_BLOCKS" },
     { sub = "Report and log", name = "Debug log", type = 0, key = "DEBUG" },
 }
+-- (1.1.1) one checkbox per spook, in their own section; checked = blocked
+MU.SPOOK_SECTION = "Chilling in the Void: what to block"
+for _, g in ipairs(SPOOK_GROUPS) do
+    for _, sp in ipairs(SPOOKS) do
+        if sp.group == g then
+            local id = sp.id
+            table.insert(MU_ENTRIES, { section = MU.SPOOK_SECTION, sub = g, name = sp.name, type = 0, keep = true,
+                get = function()
+                    for _, k in ipairs(CONFIG.KEEP_SPOOKS) do if k == id then return false end end
+                    return true
+                end,
+                set = function(v)
+                    local list = {}
+                    for _, k in ipairs(CONFIG.KEEP_SPOOKS) do if k ~= id then table.insert(list, k) end end
+                    if not v then table.insert(list, id) end
+                    CONFIG.KEEP_SPOOKS = list
+                end })
+        end
+    end
+end
 for _, e in ipairs(MU_ENTRIES) do
+    e.section = e.section or MU.SECTION
     if e.key then
         e.get = e.get or function() return CONFIG[e.key] end
         e.set = e.set or function(v) CONFIG[e.key] = v end
@@ -1222,7 +1483,9 @@ local function muEntryNames(handler)
         handler.Configs:ForEach(function(_, el)
             local cfg = el:get()
             local sec = toStr(cfg[MU.F_SECTION])
-            if sec == MU.SECTION then names[toStr(cfg[MU.F_NAME]) or ""] = true end
+            if sec == MU.SECTION or sec == MU.SPOOK_SECTION then
+                names[sec .. "|" .. (toStr(cfg[MU.F_SUB]) or "") .. "|" .. (toStr(cfg[MU.F_NAME]) or "")] = true
+            end
         end)
     end)
     return names
@@ -1230,7 +1493,7 @@ end
 
 local function muConfigTable(e)
     local t = {}
-    t[MU.F_SECTION] = MU.SECTION
+    t[MU.F_SECTION] = e.section
     t[MU.F_SUB] = e.sub
     t[MU.F_NAME] = e.name
     t[MU.F_TYPE] = e.type
@@ -1244,18 +1507,18 @@ local function muRegister(handler)
     local have = muEntryNames(handler)
     local missing = {}
     for _, e in ipairs(MU_ENTRIES) do
-        if not have[e.name] then table.insert(missing, muConfigTable(e)) end
+        if not have[e.section .. "|" .. e.sub .. "|" .. e.name] then table.insert(missing, muConfigTable(e)) end
     end
     if #missing == 0 then return true end
     -- way 1: the handler's own AddConfigs(array)
     pcall(function() handler:AddConfigs(missing) end)
     have = muEntryNames(handler)
     local ok = true
-    for _, e in ipairs(MU_ENTRIES) do if not have[e.name] then ok = false end end
+    for _, e in ipairs(MU_ENTRIES) do if not have[e.section .. "|" .. e.sub .. "|" .. e.name] then ok = false end end
     if ok then mu.method = "AddConfigs"; return true end
     -- way 2: append to the Configs array one by one
     for _, e in ipairs(MU_ENTRIES) do
-        if not have[e.name] then
+        if not have[e.section .. "|" .. e.sub .. "|" .. e.name] then
             pcall(function()
                 local n = #handler.Configs
                 handler.Configs[n + 1] = muConfigTable(e)
@@ -1263,7 +1526,7 @@ local function muRegister(handler)
         end
     end
     have = muEntryNames(handler)
-    for _, e in ipairs(MU_ENTRIES) do if not have[e.name] then return false end end
+    for _, e in ipairs(MU_ENTRIES) do if not have[e.section .. "|" .. e.sub .. "|" .. e.name] then return false end end
     mu.method = "array append"
     return true
 end
@@ -1275,7 +1538,7 @@ local function muRead(e)
     local victory = nil
     pcall(function() victory = StaticFindObject(MU.VICTORY) end)
     if valid(victory) then
-        local ok, r = pcall(function() return victory:VictoryGetCustomConfigVar_String(MU.SECTION, key, {}) end)
+        local ok, r = pcall(function() return victory:VictoryGetCustomConfigVar_String(e.section, key, {}) end)
         if ok then raw = toStr(r) else mu.readErr = tostring(r) end
     else
         mu.readErr = "VictoryBPLibrary not found"
@@ -1294,7 +1557,7 @@ local function muRead(e)
 end
 
 local function muApply()
-    local setsChanged = false
+    local setsChanged, keepChanged = false, false
     for _, e in ipairs(MU_ENTRIES) do
         local v = muRead(e)
         if v ~= nil and v ~= e.get() then
@@ -1302,6 +1565,7 @@ local function muApply()
             e.set(v)
             log("menu: " .. e.name .. " = " .. muValueString(e, v))
             if e.sets then setsChanged = true end
+            if e.keep then keepChanged = true end
             if e.key == "THREE_AM_BLOCK" and was == true and v == false and inHour3 then
                 pcall(restoreAll, false); inHour3 = false
             end
@@ -1311,7 +1575,13 @@ local function muApply()
         end
     end
     mu.reads = mu.reads + 1
-    if setsChanged then
+    if keepChanged then
+        buildKeep()
+        buildWisps()
+        -- 3 AM objects switched off by a rule that is now kept: give them back
+        if inHour3 then pcall(restoreAll, false); inHour3 = false end
+    end
+    if setsChanged or keepChanged then
         buildDestroySet()
         buildSweepList()
         sweepIdx = 1
