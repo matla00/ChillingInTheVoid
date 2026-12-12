@@ -1,5 +1,5 @@
 --[[
-  Chilling in the Void (no spooks) 1.0.3  -  UE4SS Lua mod for Voices of the Void
+  Chilling in the Void (no spooks) 1.0.4  -  UE4SS Lua mod for Voices of the Void
   (internal name: ChillSandbox; MIT licence)
   Removes spooks / scary events in Infinite (and Ambient / Custom) mode,
   keeps maintenance (server breaking, dish drift, dish uncalibration),
@@ -152,7 +152,9 @@ local CONFIG = {
         "ghostcar", "ghostcarSpawner",
         "insomniac", "insomniac_Child",
         "fossilhound",
-        "grayboar", "grayboar_overcharged", "grayboarPawn", "grayboarPawn_kerfurOnly", "grayBoarSpawner",
+        -- (1.0.4) grayboarPawn / grayboarPawn_kerfurOnly are NOT removed: they are
+        -- invisible pathfinding helpers, and the Kerfur robot uses one to find its way
+        "grayboar", "grayboar_overcharged", "grayBoarSpawner",
         "boarInvasion", "event_fossilBoarWar", "event_fleshRain", "grayEventController",
         "basevoid", "greenfireChecker", "ufo_trifo", "triggerBase_skeleChair", "madnessCombatMaster",
         "redSkyEvent", "event_lightsTurnoffer", "mannequinTp",
@@ -391,7 +393,7 @@ local CONFIG = {
 -------------------------------------------------------------------------------
 -- internals
 -------------------------------------------------------------------------------
-local MOD_VERSION = "1.0.3"
+local MOD_VERSION = "1.0.4"
 local TAG = "[ChillSandbox] "
 -- what the mod is doing, shown in the F8 report
 local status = { ticks = 0, readyTicks = 0, removed = 0, lastErr = nil, notReady = "not checked yet" }

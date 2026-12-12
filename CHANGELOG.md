@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4
+- Fix: the Kerfur robot spun in place instead of going to servers. The mod removed its invisible
+  pathfinding helper (grayboarPawn), which it shares with the gray boars. Gray boars stay removed.
+  Reload your save after updating so the Kerfur gets a new helper.
+
 ## 1.0.3
 - Signals check against the wiki: three more scary signals never show up now: deer (undead deer
   at night), process (bloody skeleton) and ker (creepy Kerfur Omega that hits you in your sleep).
