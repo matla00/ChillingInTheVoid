@@ -157,8 +157,18 @@ loading a save). It is possible that you might catch a glimpse or a sound of one
 
 ## Settings
 
+### In-game options menu (optional)
+
+If you also install [ModUtils](https://thunderstore.io/c/voices-of-the-void/p/acitulen/ModUtils/) by
+Acitulen, the main settings can be changed in game. Open the game's Settings and choose **Mod configs**,
+or press **Ctrl+Shift+C** in game, then look for **Chilling in the Void**. Changes apply within a few
+seconds and are remembered for all saves. The menu has the settings marked "menu" in the table below.
+ModUtils is not required: without it the mod works as before and uses `main.lua`.
+
+### Settings in main.lua
+
 All settings are in the `CONFIG` table at the top of `Scripts\main.lua`. Edit it with a text editor and
-restart the game.
+restart the game. If you use the ModUtils menu, the values picked there win over the ones in the file.
 
 Where the file is:
 - **r2modman / Thunderstore Mod Manager:** in the mod manager, go to Settings and choose
@@ -170,20 +180,20 @@ Settings you might want to change (`true` = on, `false` = off):
 
 | Setting | Default | What it does |
 |---|---|---|
-| `REMOVE_CHRISTMAS` | `true` | Removes the Christmas gift box and tree that appear in front of the main door in December, with its gnomes |
-| `REMOVE_ALL_MANNEQUINS` | `true` | Removes every mannequin, not only the walking ones (those are always removed) |
-| `BLOCK_FREEZER_KNOCKER` | `true` | Stops the knocking from inside the freezer and the prop it bashes against the door |
-| `NEVER_BLOCK_SAVE` | `true` | Nothing can block pausing, saving or sleeping (except the ATV and an open fridge door) |
-| `THREE_AM_BLOCK` | `true` | Blocks the 3 AM scares one by one while the hour plays normally |
-| `THREE_AM_SKIP_CLOCK` | `false` | The old way: the clock jumps from 3:00 to 4:00 |
-| `NO_DREAMS` | `true` | No dreams or nightmares |
-| `BLOCK_SIX_HOUR_DIALOGUE` | `true` | Skips the "have you seen it?" dialogue after six hours of play. This is remembered globally, so it stays seen in Story too |
+| `REMOVE_CHRISTMAS` | `true` | Removes the Christmas gift box and tree that appear in front of the main door in December, with its gnomes (menu) |
+| `REMOVE_ALL_MANNEQUINS` | `true` | Removes every mannequin, not only the walking ones (those are always removed) (menu) |
+| `BLOCK_FREEZER_KNOCKER` | `true` | Stops the knocking from inside the freezer and the prop it bashes against the door (menu) |
+| `NEVER_BLOCK_SAVE` | `true` | Nothing can block pausing, saving or sleeping (except the ATV and an open fridge door) (menu) |
+| `THREE_AM_BLOCK` | `true` | Blocks the 3 AM scares one by one while the hour plays normally (menu) |
+| `THREE_AM_SKIP_CLOCK` | `false` | The old way: the clock jumps from 3:00 to 4:00 (menu) |
+| `NO_DREAMS` | `true` | No dreams or nightmares (menu) |
+| `BLOCK_SIX_HOUR_DIALOGUE` | `true` | Skips the "have you seen it?" dialogue after six hours of play. This is remembered globally, so it stays seen in Story too (menu) |
 | `KEEP_WISP` | `"wisp"` | The one wisp colour that stays (pink) |
-| `ACTIVE_GAMEMODES` | Infinite, Custom, Ambient | Which modes the mod works in |
+| `ACTIVE_GAMEMODES` | Infinite, Custom, Ambient | Which modes the mod works in. Sandbox can be switched on too (menu) |
 | `REPORT_KEY` | `"F8"` | Key that writes the report file (see below). `nil` turns it off |
-| `REPORT_RADIUS` | `50` | How far around you (in metres) the report looks |
-| `LOG_BLOCKS` | `true` | One short line in the UE4SS log for every removal or block |
-| `DEBUG` | `false` | Extra technical log lines. Only needed for bug reports |
+| `REPORT_RADIUS` | `50` | How far around you (in metres) the report looks (menu) |
+| `LOG_BLOCKS` | `true` | One short line in the UE4SS log for every removal or block (menu) |
+| `DEBUG` | `false` | Extra technical log lines. Only needed for bug reports (menu) |
 
 Most lists in the file (for example `DESTROY_CLASSES`) can be edited too: remove a line to bring
 that thing back.

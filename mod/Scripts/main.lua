@@ -1,5 +1,5 @@
 --[[
-  Chilling in the Void (no spooks) 1.0.4  -  UE4SS Lua mod for Voices of the Void
+  Chilling in the Void (no spooks) 1.1.0  -  UE4SS Lua mod for Voices of the Void
   (internal name: ChillSandbox; MIT licence)
   Removes spooks / scary events in Infinite (and Ambient / Custom) mode,
   keeps maintenance (server breaking, dish drift, dish uncalibration),
@@ -50,6 +50,12 @@ local CONFIG = {
     -- Removals and blocks are logged as one short line each; the same thing
     -- is logged at most once per this many seconds.
     LOG_THROTTLE_SECONDS = 30,
+    -- (1.1.0) In-game options menu. If the optional ModUtils mod (by
+    -- Acitulen) is installed, the settings marked "menu" in the README show
+    -- up in the game's Settings under "Mod configs" (or Ctrl+Shift+C in
+    -- game), and the values picked there win over the ones in this file.
+    -- Without ModUtils nothing changes: this file is used as before.
+    MODUTILS_MENU = true,
 
     ---------------------------------------------------------------------------
     -- 1. Meta paranoia
@@ -393,7 +399,7 @@ local CONFIG = {
 -------------------------------------------------------------------------------
 -- internals
 -------------------------------------------------------------------------------
-local MOD_VERSION = "1.0.4"
+local MOD_VERSION = "1.1.0"
 local TAG = "[ChillSandbox] "
 -- what the mod is doing, shown in the F8 report
 local status = { ticks = 0, readyTicks = 0, removed = 0, lastErr = nil, notReady = "not checked yet" }
@@ -424,17 +430,24 @@ local function toSet(list, suffix)
     return s
 end
 
-local DESTROY = toSet(CONFIG.DESTROY_CLASSES, "_C")
-for k in pairs(toSet(CONFIG.BLOCK_TICKERS, "_C")) do DESTROY[k] = true end
-if CONFIG.THREE_AM_BLOCK then
-    for k in pairs(toSet(CONFIG.THREE_AM_ACTORS, "_C")) do DESTROY[k] = true end
+-- (1.1.0) filled by buildDestroySet(); rebuilt when a setting changes in the
+-- ModUtils menu, so the table itself is kept and only its contents change
+local DESTROY = {}
+local function buildDestroySet()
+    for k in pairs(DESTROY) do DESTROY[k] = nil end
+    for k in pairs(toSet(CONFIG.DESTROY_CLASSES, "_C")) do DESTROY[k] = true end
+    for k in pairs(toSet(CONFIG.BLOCK_TICKERS, "_C")) do DESTROY[k] = true end
+    if CONFIG.THREE_AM_BLOCK then
+        for k in pairs(toSet(CONFIG.THREE_AM_ACTORS, "_C")) do DESTROY[k] = true end
+    end
+    if CONFIG.REMOVE_ALL_MANNEQUINS then
+        for k in pairs(toSet(CONFIG.MANNEQUIN_CLASSES, "_C")) do DESTROY[k] = true end
+    end
+    if CONFIG.REMOVE_CHRISTMAS then
+        for k in pairs(toSet(CONFIG.CHRISTMAS_CLASSES, "_C")) do DESTROY[k] = true end
+    end
 end
-if CONFIG.REMOVE_ALL_MANNEQUINS then
-    for k in pairs(toSet(CONFIG.MANNEQUIN_CLASSES, "_C")) do DESTROY[k] = true end
-end
-if CONFIG.REMOVE_CHRISTMAS then
-    for k in pairs(toSet(CONFIG.CHRISTMAS_CLASSES, "_C")) do DESTROY[k] = true end
-end
+buildDestroySet()
 local MANN_MESHES = toSet(CONFIG.MANNEQUIN_MESHES)
 local WISPS        = toSet(CONFIG.BLOCK_WISPS, "_C")
 local KEEP_WISP    = (CONFIG.KEEP_WISP or "") .. "_C"
@@ -634,19 +647,23 @@ end
 
 -- rotation over every class to search for
 local sweepList = {}
-for k in pairs(DESTROY) do table.insert(sweepList, k) end
-for k in pairs(WISPS) do if not DESTROY[k] then table.insert(sweepList, k) end end
 -- short class name -> set of full class paths allowed to be destroyed
 local BY_PATH = {}
 for _, p in ipairs(CONFIG.DESTROY_BY_PATH or {}) do
     local short = p:match("%.([^%.]+)$")
     if short then
-        if not BY_PATH[short] then
-            BY_PATH[short] = {}
-            if not DESTROY[short] and not WISPS[short] then table.insert(sweepList, short) end
-        end
+        BY_PATH[short] = BY_PATH[short] or {}
         BY_PATH[short][p] = true
     end
+end
+local function buildSweepList()
+    for i = #sweepList, 1, -1 do sweepList[i] = nil end
+    for k in pairs(DESTROY) do table.insert(sweepList, k) end
+    for k in pairs(WISPS) do if not DESTROY[k] then table.insert(sweepList, k) end end
+    for short in pairs(BY_PATH) do
+        if not DESTROY[short] and not WISPS[short] then table.insert(sweepList, short) end
+    end
+    table.sort(sweepList)
 end
 local function classPathOf(a)
     local p = nil
@@ -656,7 +673,7 @@ local function classPathOf(a)
     end
     return p
 end
-table.sort(sweepList)
+buildSweepList()
 local sweepIdx = 1
 
 local function sweepSlice(count)
@@ -1112,6 +1129,248 @@ local function fixSuperFog(dnc)
 end
 
 -------------------------------------------------------------------------------
+-------------------------------------------------------------------------------
+-- (1.1.0) optional in-game options menu through ModUtils (by Acitulen)
+-------------------------------------------------------------------------------
+-- ModUtils builds its "Mod configs" menu from ConfigHandler.Configs and keeps
+-- every value as a string in the game's Game.ini (VictoryBPLibrary custom
+-- config vars). This mod adds its entries to that list and reads the values
+-- back every couple of seconds. Nothing here runs if ModUtils isn't installed.
+local MU = {
+    SECTION = "Chilling in the Void",
+    ACTOR_CLASS = "/Game/Mods/ModUtils/ModUtils_ModActor.ModUtils_ModActor_C",
+    LIB = "/Game/Mods/ModUtils/ModUtils_FunctionLibrary.Default__ModUtils_FunctionLibrary_C",
+    VICTORY = "/Script/VictoryBPLibrary.Default__VictoryBPFunctionLibrary",
+    -- field names of the ModUtils_Config struct (a Blueprint struct, so the
+    -- names carry their GUIDs)
+    F_SECTION = "Section_30_E8DABFC24471169B38B1219B8873021A",
+    F_SUB     = "Subsection_34_19573E324E5C774589CAD8BC1EA79690",
+    F_NAME    = "Name_36_4122B5224C093BF5803D6B81E4BDD329",
+    F_TYPE    = "Type_18_A7A46C38447F821926234B9D6E5A03BF",
+    F_VALUE   = "Value_19_82A7E3614420DEA1B816B398E4CA7B48",
+    F_LIMITS  = "Limits_26_A6DD72A949116043E9325DB1C7858885",
+    TYPE_NAMES = { [0] = "Bool", [1] = "Int", [2] = "Float" },
+}
+-- the menu entries; get/set move a value between CONFIG and the menu
+local MU_ENTRIES = {
+    { sub = "Game modes", name = "Active in Infinite", type = 0,
+      get = function() return CONFIG.ACTIVE_GAMEMODES[1] == true end,
+      set = function(v) CONFIG.ACTIVE_GAMEMODES[1] = v or nil end },
+    { sub = "Game modes", name = "Active in Custom", type = 0,
+      get = function() return CONFIG.ACTIVE_GAMEMODES[3] == true end,
+      set = function(v) CONFIG.ACTIVE_GAMEMODES[3] = v or nil end },
+    { sub = "Game modes", name = "Active in Ambient", type = 0,
+      get = function() return CONFIG.ACTIVE_GAMEMODES[6] == true end,
+      set = function(v) CONFIG.ACTIVE_GAMEMODES[6] = v or nil end },
+    { sub = "Game modes", name = "Active in Sandbox", type = 0,
+      get = function() return CONFIG.ACTIVE_GAMEMODES[4] == true end,
+      set = function(v) CONFIG.ACTIVE_GAMEMODES[4] = v or nil end },
+    { sub = "Removals", name = "Remove the Christmas tree and gift box", type = 0, key = "REMOVE_CHRISTMAS", sets = true },
+    { sub = "Removals", name = "Remove all mannequins", type = 0, key = "REMOVE_ALL_MANNEQUINS", sets = true },
+    { sub = "Removals", name = "Stop the freezer knocker", type = 0, key = "BLOCK_FREEZER_KNOCKER" },
+    { sub = "Removals", name = "No dreams or nightmares", type = 0, key = "NO_DREAMS" },
+    { sub = "Removals", name = "Skip the six-hour dialogue", type = 0, key = "BLOCK_SIX_HOUR_DIALOGUE" },
+    { sub = "3 AM", name = "Block the 3 AM scares", type = 0, key = "THREE_AM_BLOCK", sets = true },
+    { sub = "3 AM", name = "Skip 3 AM on the clock (old way)", type = 0, key = "THREE_AM_SKIP_CLOCK" },
+    { sub = "Saving", name = "Nothing blocks saving or sleeping", type = 0, key = "NEVER_BLOCK_SAVE" },
+    { sub = "Report and log", name = "Report radius in metres", type = 1, key = "REPORT_RADIUS", min = 5, max = 500 },
+    { sub = "Report and log", name = "Log removals", type = 0, key = "LOG_BLOCKS" },
+    { sub = "Report and log", name = "Debug log", type = 0, key = "DEBUG" },
+}
+for _, e in ipairs(MU_ENTRIES) do
+    if e.key then
+        e.get = e.get or function() return CONFIG[e.key] end
+        e.set = e.set or function(v) CONFIG[e.key] = v end
+    end
+    e.default = e.get()   -- the value from this file
+end
+
+-- state shown in the F8 report
+local mu = { state = "not checked yet", gmAddr = nil, since = nil, spawned = false,
+             registered = false, reads = 0, readErr = nil, method = nil }
+
+local function muValueString(e, v)
+    if e.type == 0 then return v and "true" or "false" end
+    return tostring(v)
+end
+
+local function toStr(v)
+    if v == nil then return nil end
+    if type(v) == "string" then return v end
+    local ok, r = pcall(function() return v:ToString() end)
+    if ok and type(r) == "string" then return r end
+    return tostring(v)
+end
+
+local function muLoadClass(path)
+    local c = nil
+    pcall(function() c = StaticFindObject(path) end)
+    if valid(c) then return c end
+    pcall(function()
+        local helpers = StaticFindObject("/Script/AssetRegistry.Default__AssetRegistryHelpers")
+        if valid(helpers) then
+            c = helpers:GetAsset({ ObjectPath = FName(path) })
+        end
+    end)
+    if valid(c) then return c end
+    return nil
+end
+
+local function muEntryNames(handler)
+    local names = {}
+    pcall(function()
+        handler.Configs:ForEach(function(_, el)
+            local cfg = el:get()
+            local sec = toStr(cfg[MU.F_SECTION])
+            if sec == MU.SECTION then names[toStr(cfg[MU.F_NAME]) or ""] = true end
+        end)
+    end)
+    return names
+end
+
+local function muConfigTable(e)
+    local t = {}
+    t[MU.F_SECTION] = MU.SECTION
+    t[MU.F_SUB] = e.sub
+    t[MU.F_NAME] = e.name
+    t[MU.F_TYPE] = e.type
+    t[MU.F_VALUE] = muValueString(e, e.default)
+    t[MU.F_LIMITS] = { X = e.min or 0, Y = e.max or 0 }
+    return t
+end
+
+-- add our entries to ConfigHandler.Configs; returns true when all are there
+local function muRegister(handler)
+    local have = muEntryNames(handler)
+    local missing = {}
+    for _, e in ipairs(MU_ENTRIES) do
+        if not have[e.name] then table.insert(missing, muConfigTable(e)) end
+    end
+    if #missing == 0 then return true end
+    -- way 1: the handler's own AddConfigs(array)
+    pcall(function() handler:AddConfigs(missing) end)
+    have = muEntryNames(handler)
+    local ok = true
+    for _, e in ipairs(MU_ENTRIES) do if not have[e.name] then ok = false end end
+    if ok then mu.method = "AddConfigs"; return true end
+    -- way 2: append to the Configs array one by one
+    for _, e in ipairs(MU_ENTRIES) do
+        if not have[e.name] then
+            pcall(function()
+                local n = #handler.Configs
+                handler.Configs[n + 1] = muConfigTable(e)
+            end)
+        end
+    end
+    have = muEntryNames(handler)
+    for _, e in ipairs(MU_ENTRIES) do if not have[e.name] then return false end end
+    mu.method = "array append"
+    return true
+end
+
+-- read one value; nil when it can't be read (the file value is kept then)
+local function muRead(e)
+    local key = (MU.TYPE_NAMES[e.type] or "Bool") .. "_" .. e.sub .. "/" .. e.name
+    local raw = nil
+    local victory = nil
+    pcall(function() victory = StaticFindObject(MU.VICTORY) end)
+    if valid(victory) then
+        local ok, r = pcall(function() return victory:VictoryGetCustomConfigVar_String(MU.SECTION, key, {}) end)
+        if ok then raw = toStr(r) else mu.readErr = tostring(r) end
+    else
+        mu.readErr = "VictoryBPLibrary not found"
+    end
+    if raw == nil or raw == "" then return nil end
+    if e.type == 0 then
+        local l = raw:lower()
+        if l == "true" then return true end
+        if l == "false" then return false end
+        return nil
+    end
+    local n = tonumber(raw)
+    if n and e.min and n < e.min then n = e.min end
+    if n and e.max and n > e.max then n = e.max end
+    return n
+end
+
+local function muApply()
+    local setsChanged = false
+    for _, e in ipairs(MU_ENTRIES) do
+        local v = muRead(e)
+        if v ~= nil and v ~= e.get() then
+            local was = e.get()
+            e.set(v)
+            log("menu: " .. e.name .. " = " .. muValueString(e, v))
+            if e.sets then setsChanged = true end
+            if e.key == "THREE_AM_BLOCK" and was == true and v == false and inHour3 then
+                pcall(restoreAll, false); inHour3 = false
+            end
+            if e.key == "REMOVE_ALL_MANNEQUINS" and v == true then
+                mann = { pass = 0, cls = 1, pos = 1, nextAt = 0 }
+            end
+        end
+    end
+    mu.reads = mu.reads + 1
+    if setsChanged then
+        buildDestroySet()
+        buildSweepList()
+        sweepIdx = 1
+    end
+end
+
+-- runs every 2 s in every world (main menu included), before the mod's own
+-- readiness check, so the "Active in ..." options can switch the mod on
+local function modUtilsTick()
+    if not CONFIG.MODUTILS_MENU then mu.state = "off in main.lua"; return end
+    local gm = nil
+    pcall(function() gm = FindFirstOf("mainGamemode_C") end)
+    if not valid(gm) then return end
+    local addr = addrOf(gm)
+    if addr ~= mu.gmAddr then   -- new world: its handlers are new too
+        mu.gmAddr, mu.since = addr, os.time()
+        mu.spawned, mu.registered = false, false
+        if mu.state ~= "ModUtils not installed" then mu.state = "waiting for the world to load" end
+        return
+    end
+    if os.time() - mu.since < 5 then return end
+    if mu.state == "ModUtils not installed" then return end
+
+    if not mu.registered then
+        local handler = nil
+        pcall(function() handler = FindFirstOf("ModUtils_ConfigHandler_C") end)
+        if not valid(handler) then
+            -- no ModUtils mod in this world yet: spawn a plain ModUtils mod
+            -- actor once; its BeginPlay sets the ModUtils handlers up
+            local main = nil
+            pcall(function() main = FindFirstOf("ModUtils_MainHandler_C") end)
+            if not valid(main) and not mu.spawned then
+                local cls = muLoadClass(MU.ACTOR_CLASS)
+                if not cls then mu.state = "ModUtils not installed"; return end
+                local okSpawn, err = pcall(function() gm:GetWorld():SpawnActor(cls, {}, {}) end)
+                mu.spawned = true
+                mu.state = okSpawn and "ModUtils found, starting its menu" or ("spawn failed: " .. tostring(err))
+                dlog("ModUtils: " .. mu.state)
+            end
+            return
+        end
+        local main = nil
+        pcall(function() main = handler.MainHandler end)
+        local ready = false
+        pcall(function() ready = valid(main) and main.Initialized == true end)
+        if not ready then mu.state = "waiting for ModUtils"; return end
+        if muRegister(handler) then
+            pcall(function() handler:TrySetDefaultConfigs() end)
+            mu.registered = true
+            mu.state = "menu entries added (" .. tostring(mu.method) .. ")"
+            log("ModUtils menu: " .. #MU_ENTRIES .. " options added under Mod configs")
+        else
+            mu.state = "could not add the menu entries"
+            return
+        end
+    end
+    pcall(muApply)
+end
+
 -- world readiness (replaces the old LoadMap hook)
 -------------------------------------------------------------------------------
 local world = { gmAddr = nil, readySince = nil }
@@ -1276,6 +1535,8 @@ local function writeReport()
         world.readySince and tostring(os.time() - world.readySince) or "?",
         status.ticks, status.readyTicks, status.removed, sweepIdx, #sweepList))
     if status.lastErr then w("Last error:   " .. status.lastErr) end
+    w(string.format("Options menu: %s; values read %d times%s", mu.state, mu.reads,
+        mu.readErr and ("; last read error: " .. mu.readErr) or ""))
     w("")
     w(string.format("== Actors within %g m (%d of %d scanned), nearest first ==", radius, #near, scanned))
     w("distance | class | object name | full class path")
@@ -1316,6 +1577,10 @@ local function mainTick()
         pcall(writeReport)
     end
     status.ticks = status.ticks + 1
+    if status.ticks % 8 == 0 then
+        local ok, err = pcall(modUtilsTick)
+        if not ok then mu.state = "error: " .. tostring(err) end
+    end
     local gm = readyGm()
     if not gm then return end
     tickNo = tickNo + 1

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+- New: optional in-game options menu. If ModUtils (by Acitulen) is installed, the main settings show up
+  under Settings > Mod configs (or Ctrl+Shift+C in game). Without ModUtils nothing changes.
+- The F8 report has an "Options menu" line that shows whether the menu is working.
+
 ## 1.0.4
 - Fix: the Kerfur robot spun in place instead of going to servers. The mod removed its invisible
   pathfinding helper (grayboarPawn), which it shares with the gray boars. Gray boars stay removed.
