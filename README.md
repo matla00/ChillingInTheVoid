@@ -158,6 +158,12 @@ needed: the mod then uses the settings in `main.lua` (see Settings).
 - The fridge at the map edge stays in the world but is switched off (see Known limits),
   and the invisible map borders stay.
 - Bird and insect ambience, the stepper puzzle
+- Lightning during heavy rain can wake you up, like in the normal game. Afterwards the game may show a
+  "negative event" debug popup. It's harmless: click it away and keep playing.
+- Power lines sway and jerk around on their own. That's just physics and harmless. Sparks running
+  along a line mean the transformer it's connected to is broken.
+- While you sleep you may hear rustling in the bushes. Time runs 20x faster while you sleep, so the
+  game drops piles of fallen leaves more often, with a rustle each time. Nothing is out there.
 - Signals that only have creepy text, audio or pictures and trigger nothing (for example angry Ariral,
   coffin, corpse, flesh, monty, tamalan, ironlung). You only notice them if you analyse them.
 
