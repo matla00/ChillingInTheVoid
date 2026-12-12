@@ -2,8 +2,9 @@
     "name": "ChillingInTheVoid",
     "version_number": "1.1.0",
     "website_url": "https://github.com/matla00/ChillingInTheVoid",
-    "description": "Removes the spooks, scares and meta paranoia from Voices of the Void and turns it into a chill job simulator. Maintenance stays. Optional in-game settings with ModUtils.",
+    "description": "Removes the spooks, scares and meta paranoia from Voices of the Void and turns it into a chill job simulator. Maintenance stays. In-game settings menu through ModUtils.",
     "dependencies": [
-        "Thunderstore-unreal_shimloader-1.1.7"
+        "Thunderstore-unreal_shimloader-1.1.7",
+        "acitulen-ModUtils-1.0.1"
     ]
 }

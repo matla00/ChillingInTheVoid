@@ -1,8 +1,9 @@
 # Changelog
 
 ## 1.1.0
-- New: optional in-game options menu. If ModUtils (by Acitulen) is installed, the main settings show up
-  under Settings > Mod configs (or Ctrl+Shift+C in game). Without ModUtils nothing changes.
+- New: in-game options menu through ModUtils (by Acitulen), now installed as a dependency. The main
+  settings show up under Settings > Mod configs (or Ctrl+Shift+C in game). If you disable ModUtils,
+  the mod works as before and uses main.lua.
 - The F8 report has an "Options menu" line that shows whether the menu is working.
 
 ## 1.0.4

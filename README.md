@@ -22,9 +22,9 @@ loading a save). It is possible that you might catch a glimpse or a sound of one
 
 **With r2modman or the Thunderstore Mod Manager (recommended)**
 1. Pick Voices of the Void in the mod manager.
-2. Install **Chilling in the Void**. The mod manager also installs the loader it needs
-   (unreal_shimloader, which includes UE4SS).
-   If you imported the zip by hand ("Import local mod"), the loader isn't installed for you:
+2. Install **Chilling in the Void**. The mod manager also installs what it needs: the loader
+   (unreal_shimloader, which includes UE4SS) and **ModUtils**, which adds the in-game options menu.
+   If you imported the zip by hand ("Import local mod"), these aren't installed for you:
    also install **unreal_shimloader** from the Online tab, or the mod won't run.
 
 > **Important: update UE4SS, or the game will run at a low FPS.**
@@ -45,9 +45,11 @@ loading a save). It is possible that you might catch a glimpse or a sound of one
 > unreal_shimloader puts the old file back, so do this again after a shimloader update. Other mods
 > that only work with the old UE4SS may not like the newer one.
 
-3. Optional: also install **ModUtils** (by acitulen) from the Online tab to get an in-game options menu
-   (see Settings). The mod works fine without it.
-4. Start the game with **Start modded** in the mod manager.
+3. Start the game with **Start modded** in the mod manager.
+
+The mod also works without ModUtils. If you don't want it, just disable or uninstall ModUtils in the
+mod manager (it may warn you that Chilling in the Void depends on it; that's fine). Nothing else is
+needed: the mod then uses the settings in `main.lua` (see Settings).
 
 **Manual install**
 1. Install UE4SS 4.0 (experimental, RE-UE4SS) for Voices of the Void yourself. Older UE4SS versions
@@ -56,7 +58,7 @@ loading a save). It is possible that you might catch a glimpse or a sound of one
    depending on your UE4SS version), and rename it to `ChillingInTheVoid`.
 3. It must contain `enabled.txt` and `Scripts\main.lua`.
 4. Optional: install [ModUtils](https://thunderstore.io/c/voices-of-the-void/p/acitulen/ModUtils/) as its
-   own page describes, for the in-game options menu.
+   own page describes, for the in-game options menu. Without it the mod uses the settings in `main.lua`.
 
 **Uninstall:** remove or disable the mod in the mod manager. For a manual install, delete the
 `ChillingInTheVoid` folder or its `enabled.txt`. See the FAQ for what happens to a save.
@@ -161,13 +163,13 @@ loading a save). It is possible that you might catch a glimpse or a sound of one
 
 ## Settings
 
-### In-game options menu (optional)
+### In-game options menu
 
-If you also install [ModUtils](https://thunderstore.io/c/voices-of-the-void/p/acitulen/ModUtils/) by
-Acitulen, the main settings can be changed in game. Open the game's Settings and choose **Mod configs**,
-or press **Ctrl+Shift+C** in game, then look for **Chilling in the Void**. Changes apply within a few
-seconds and are remembered for all saves. The menu has the settings marked "menu" in the table below.
-ModUtils is not required: without it the mod works as before and uses `main.lua`.
+With [ModUtils](https://thunderstore.io/c/voices-of-the-void/p/acitulen/ModUtils/) by Acitulen (the mod
+manager installs it for you), the main settings can be changed in game. Open the game's Settings and
+choose **Mod configs**, or press **Ctrl+Shift+C** in game, then look for **Chilling in the Void**.
+Changes apply within a few seconds and are remembered for all saves. The menu has the settings marked
+"menu" in the table below. Without ModUtils the mod works the same and uses `main.lua` instead.
 
 ### Settings in main.lua
 
@@ -272,7 +274,7 @@ Please report them (see above).
 
 - Voices of the Void by EternityDev (MrDrNose).
 - UE4SS by the RE-UE4SS team, and unreal_shimloader by Thunderstore.
-- The optional options menu uses ModUtils by Acitulen (not included, install it separately).
+- The in-game options menu uses ModUtils by Acitulen (a separate mod, installed as a dependency).
 - Licence: MIT.
 
 ## Planned
